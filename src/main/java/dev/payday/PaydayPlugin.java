@@ -5,7 +5,6 @@ import dev.payday.api.PaydayApiService;
 import dev.payday.command.PaydayCommand;
 import dev.payday.config.ConfigUpdater;
 import dev.payday.config.PluginConfig;
-import dev.payday.config.StorageType;
 import dev.payday.deps.DependencyReporter;
 import dev.payday.economy.CurrencyFormatter;
 import dev.payday.economy.CurrencyListener;
@@ -14,16 +13,13 @@ import dev.payday.economy.VaultRewardHandler;
 import dev.payday.i18n.MessageService;
 import dev.payday.metrics.MetricsService;
 import dev.payday.placeholder.PaydayExpansion;
-import dev.payday.session.ActivityListener;
-import dev.payday.session.ActivityTracker;
 import dev.payday.session.ProgressEngine;
+import dev.payday.session.SessionListener;
 import dev.payday.session.SessionService;
 import dev.payday.storage.PlayerRepository;
 import dev.payday.storage.PlayerStore;
-import dev.payday.storage.SqliteStore;
 import dev.payday.storage.YamlStore;
 import java.io.File;
-import java.sql.SQLException;
 import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
@@ -36,7 +32,6 @@ public final class PaydayPlugin extends JavaPlugin {
     private MessageService messages;
     private PlayerStore store;
     private PlayerRepository repository;
-    private ActivityTracker activityTracker;
     private ProgressEngine progressEngine;
     private RewardService rewardService;
     private SessionService sessionService;
@@ -53,7 +48,6 @@ public final class PaydayPlugin extends JavaPlugin {
         }
         ConfigUpdater.updateConfig(this);
         messages = new MessageService(this);
-        activityTracker = new ActivityTracker();
         progressEngine = new ProgressEngine();
         CurrencyFormatter currencyFormatter = new CurrencyFormatter(this);
         rewardService = new RewardService(getLogger(), currencyFormatter);
@@ -64,7 +58,7 @@ public final class PaydayPlugin extends JavaPlugin {
 
         PluginConfig bootstrap = PluginConfig.load(this);
         try {
-            store = createStore(bootstrap);
+            store = createStore();
             if (store instanceof YamlStore yamlStore) {
                 yamlStore.migrateAllPlayerFiles();
             }
@@ -78,16 +72,15 @@ public final class PaydayPlugin extends JavaPlugin {
         sessionService = new SessionService(
                 this,
                 repository,
-                activityTracker,
                 progressEngine,
                 rewardService,
                 messages
         );
-        apiService = new PaydayApiService(repository, progressEngine, activityTracker, rewardService);
+        apiService = new PaydayApiService(repository, progressEngine, rewardService);
 
         reloadAll();
 
-        Bukkit.getPluginManager().registerEvents(new ActivityListener(activityTracker, sessionService), this);
+        Bukkit.getPluginManager().registerEvents(new SessionListener(sessionService), this);
         Bukkit.getServicesManager().register(PaydayApi.class, apiService, this, ServicePriority.Normal);
 
         PaydayCommand command = new PaydayCommand(
@@ -130,30 +123,17 @@ public final class PaydayPlugin extends JavaPlugin {
 
     public void reloadAll() {
         reloadConfig();
-        PluginConfig loaded = PluginConfig.load(this);
-        if (config != null && config.storageType() != loaded.storageType()) {
-            getLogger().warning("storage.type changed (" + config.storageType().name().toLowerCase()
-                    + " -> " + loaded.storageType().name().toLowerCase()
-                    + "). Restart the server to switch storage backends.");
-        }
-        config = loaded;
+        config = PluginConfig.load(this);
         messages.reload(config);
-        activityTracker.reload(config);
         progressEngine.reload(config);
         rewardService.refresh();
         sessionService.reload(config);
-        activityTracker.hookEssentials();
         hookPlaceholderApi();
         ConfigUpdater.logSummary(getLogger(), getConfig());
-        dependencyReporter.report(config, rewardService, activityTracker);
+        dependencyReporter.report(config, rewardService);
     }
 
-    private PlayerStore createStore(PluginConfig cfg) throws SQLException {
-        if (cfg.storageType() == StorageType.SQLITE) {
-            File db = new File(getDataFolder(), cfg.sqliteFile());
-            getLogger().info("Using SQLite storage: " + db.getName());
-            return new SqliteStore(db, getLogger());
-        }
+    private PlayerStore createStore() {
         File folder = new File(getDataFolder(), "players");
         getLogger().info("Using YAML storage: " + folder.getPath());
         return new YamlStore(folder, getLogger());

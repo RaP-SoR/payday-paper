@@ -21,6 +21,8 @@ public final class PluginConfig {
         BOTH
     }
 
+    private static final int DEFAULT_MAX_TICK_DELTA_SECONDS = 5;
+
     private final LanguageMode languageMode;
     private final String defaultLanguage;
     private final PayoutMode mode;
@@ -28,11 +30,6 @@ public final class PluginConfig {
     private final RewardDefinition intervalReward;
     private final boolean repeatLast;
     private final List<LevelStage> stages;
-    private final AfkMode afkMode;
-    private final int afkTimeoutSeconds;
-    private final int maxTickDeltaSeconds;
-    private final StorageType storageType;
-    private final String sqliteFile;
     private final int saveIntervalSeconds;
     private final String economyProvider;
     private final PayoutChannel payoutChannel;
@@ -45,11 +42,6 @@ public final class PluginConfig {
             RewardDefinition intervalReward,
             boolean repeatLast,
             List<LevelStage> stages,
-            AfkMode afkMode,
-            int afkTimeoutSeconds,
-            int maxTickDeltaSeconds,
-            StorageType storageType,
-            String sqliteFile,
             int saveIntervalSeconds,
             String economyProvider,
             PayoutChannel payoutChannel
@@ -61,11 +53,6 @@ public final class PluginConfig {
         this.intervalReward = intervalReward;
         this.repeatLast = repeatLast;
         this.stages = stages;
-        this.afkMode = afkMode;
-        this.afkTimeoutSeconds = afkTimeoutSeconds;
-        this.maxTickDeltaSeconds = maxTickDeltaSeconds;
-        this.storageType = storageType;
-        this.sqliteFile = sqliteFile;
         this.saveIntervalSeconds = saveIntervalSeconds;
         this.economyProvider = economyProvider;
         this.payoutChannel = payoutChannel;
@@ -113,20 +100,7 @@ public final class PluginConfig {
             stages.add(new LevelStage(60, new RewardDefinition("vault", 100.0)));
         }
 
-        ConfigurationSection afk = cfg.getConfigurationSection("afk");
-        boolean legacyRespect = afk == null || afk.getBoolean("respect-essentials", true);
-        AfkMode afkMode = AfkMode.fromConfig(afk == null ? null : afk.getString("mode"), legacyRespect);
-        int afkTimeoutSeconds = afk == null ? 180 : Math.max(5, afk.getInt("timeout-seconds", 180));
-        int maxTickDeltaSeconds = afk == null ? 5 : Math.max(1, afk.getInt("max-tick-delta-seconds", 5));
-
         ConfigurationSection storage = cfg.getConfigurationSection("storage");
-        StorageType storageType = StorageType.fromConfig(
-                storage == null ? "yaml" : storage.getString("type", "yaml")
-        );
-        String sqliteFile = storage == null ? "payday.db" : storage.getString("sqlite-file", "payday.db");
-        if (sqliteFile == null || sqliteFile.isBlank()) {
-            sqliteFile = "payday.db";
-        }
         int saveIntervalSeconds = storage == null
                 ? 60
                 : Math.max(10, storage.getInt("save-interval-seconds", 60));
@@ -151,11 +125,6 @@ public final class PluginConfig {
                 intervalReward,
                 repeatLast,
                 Collections.unmodifiableList(stages),
-                afkMode,
-                afkTimeoutSeconds,
-                maxTickDeltaSeconds,
-                storageType,
-                sqliteFile,
                 saveIntervalSeconds,
                 economyProvider,
                 payoutChannel
@@ -220,38 +189,8 @@ public final class PluginConfig {
         return stages;
     }
 
-    public AfkMode afkMode() {
-        return afkMode;
-    }
-
-    /** @deprecated use {@link #afkMode()} */
-    @Deprecated
-    public boolean respectEssentials() {
-        return afkMode.usesEssentials();
-    }
-
-    public int afkTimeoutSeconds() {
-        return afkTimeoutSeconds;
-    }
-
-    public long afkTimeoutMillis() {
-        return afkTimeoutSeconds * 1000L;
-    }
-
-    public int maxTickDeltaSeconds() {
-        return maxTickDeltaSeconds;
-    }
-
     public long maxTickDeltaMillis() {
-        return maxTickDeltaSeconds * 1000L;
-    }
-
-    public StorageType storageType() {
-        return storageType;
-    }
-
-    public String sqliteFile() {
-        return sqliteFile;
+        return DEFAULT_MAX_TICK_DELTA_SECONDS * 1000L;
     }
 
     public int saveIntervalSeconds() {
@@ -273,9 +212,6 @@ public final class PluginConfig {
         int index = Math.max(0, level - 1);
         if (index < stages.size()) {
             return stages.get(index);
-        }
-        if (repeatLast) {
-            return stages.get(stages.size() - 1);
         }
         return stages.get(stages.size() - 1);
     }

@@ -260,10 +260,10 @@ public final class PaydayCommand implements CommandExecutor, TabCompleter {
             messages.send(sender, "no-permission");
             return true;
         }
-        // /payday set <player> <level> <count> <progressSeconds>
-        if (args.length < 5) {
+        // /payday set <player> <minutes>
+        if (args.length < 3) {
             messages.send(sender, "invalid-usage", Map.of(
-                    "usage", "/payday set <player> <level> <count> <progressSeconds>"
+                    "usage", "/payday set <player> <minutes>"
             ));
             return true;
         }
@@ -272,24 +272,23 @@ public final class PaydayCommand implements CommandExecutor, TabCompleter {
             messages.send(sender, "player-not-found");
             return true;
         }
-        Integer level = parseInt(sender, args[2]);
-        Integer count = parseInt(sender, args[3]);
-        Long progress = parseLong(sender, args[4]);
-        if (level == null || count == null || progress == null) {
+        Long minutes = parseLong(sender, args[2]);
+        if (minutes == null) {
+            return true;
+        }
+        if (minutes < 0L) {
+            messages.send(sender, "invalid-number", Map.of("value", args[2]));
             return true;
         }
         String name = target.getName() == null ? args[1] : target.getName();
         PlayerRecord record = sessionService.repository().getOrLoad(target.getUniqueId(), name);
         record.setName(name);
-        record.setLevel(level);
-        record.setPaydayCount(count);
-        record.setProgressSeconds(progress);
+        record.setProgressSeconds(minutes * 60L);
         sessionService.repository().save(record);
         messages.send(sender, "admin-set", Map.of(
                 "name", name,
-                "level", String.valueOf(record.level()),
-                "count", String.valueOf(record.paydayCount()),
-                "progress_sec", String.valueOf(record.progressSeconds())
+                "minutes", String.valueOf(minutes),
+                "progress", TimeFormat.formatSeconds(record.progressSeconds())
         ));
         return true;
     }
@@ -332,11 +331,6 @@ public final class PaydayCommand implements CommandExecutor, TabCompleter {
         values.put("amount", rewardService.format(engine.nextReward(record)));
 
         messages.sendRaw(viewer, "status-header", Map.of());
-        messages.sendRaw(
-                viewer,
-                config.mode() == PayoutMode.LEVELS ? "status-mode-levels" : "status-mode-interval",
-                Map.of()
-        );
         if (config.mode() == PayoutMode.LEVELS) {
             messages.sendRaw(viewer, "status-level", values);
         }
@@ -345,17 +339,6 @@ public final class PaydayCommand implements CommandExecutor, TabCompleter {
         messages.sendRaw(viewer, "status-progress", values);
         messages.sendRaw(viewer, "status-next", values);
         messages.sendRaw(viewer, "status-next-amount", values);
-
-        if (onlineTarget != null) {
-            if (onlineTarget.hasPermission("payday.exempt")) {
-                messages.sendRaw(viewer, "status-exempt", Map.of());
-            } else if (sessionService.activityTracker().isAfk(onlineTarget)) {
-                messages.sendRaw(viewer, "status-afk", Map.of());
-            } else {
-                messages.sendRaw(viewer, "status-active-now", Map.of());
-            }
-        }
-        messages.sendRaw(viewer, "status-hint", Map.of());
 
         if (viewer.hasPermission("payday.admin") && !viewer.equals(onlineTarget)) {
             messages.send(viewer, "admin-check", values);
@@ -376,15 +359,6 @@ public final class PaydayCommand implements CommandExecutor, TabCompleter {
             return offline;
         }
         return null;
-    }
-
-    private Integer parseInt(CommandSender sender, String raw) {
-        try {
-            return Integer.parseInt(raw);
-        } catch (NumberFormatException exception) {
-            messages.send(sender, "invalid-number", Map.of("value", raw));
-            return null;
-        }
     }
 
     private Long parseLong(CommandSender sender, String raw) {

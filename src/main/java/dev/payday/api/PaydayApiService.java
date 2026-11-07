@@ -2,31 +2,26 @@ package dev.payday.api;
 
 import dev.payday.config.RewardDefinition;
 import dev.payday.economy.RewardService;
-import dev.payday.session.ActivityTracker;
 import dev.payday.session.ProgressEngine;
 import dev.payday.storage.PlayerRecord;
 import dev.payday.storage.PlayerRepository;
 import java.util.Optional;
 import java.util.UUID;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 public final class PaydayApiService implements PaydayApi {
 
     private final PlayerRepository repository;
     private final ProgressEngine progressEngine;
-    private final ActivityTracker activityTracker;
     private final RewardService rewardService;
 
     public PaydayApiService(
             PlayerRepository repository,
             ProgressEngine progressEngine,
-            ActivityTracker activityTracker,
             RewardService rewardService
     ) {
         this.repository = repository;
         this.progressEngine = progressEngine;
-        this.activityTracker = activityTracker;
         this.rewardService = rewardService;
     }
 
@@ -69,15 +64,6 @@ public final class PaydayApiService implements PaydayApi {
     }
 
     @Override
-    public boolean isAfk(UUID uuid) {
-        Player player = Bukkit.getPlayer(uuid);
-        if (player == null || !player.isOnline()) {
-            return false;
-        }
-        return activityTracker.isAfk(player);
-    }
-
-    @Override
     public boolean isExempt(Player player) {
         return player != null && player.hasPermission("payday.exempt");
     }
@@ -95,8 +81,7 @@ public final class PaydayApiService implements PaydayApi {
                     record.progressSeconds(),
                     progressEngine.requiredSeconds(record),
                     progressEngine.remainingSeconds(record),
-                    next.amount(),
-                    isAfk(uuid)
+                    next.amount()
             );
         });
     }

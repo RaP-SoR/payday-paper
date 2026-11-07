@@ -66,7 +66,6 @@ public final class PaydayExpansion extends PlaceholderExpansion {
             case "next" -> TimeFormat.formatSeconds(progressEngine.remainingSeconds(record));
             case "next_amount" -> api.formatNextAmount(player.getUniqueId());
             case "currency", "currency_symbol" -> api.currencySymbol();
-            case "afk" -> api.isAfk(player.getUniqueId()) ? "true" : "false";
             default -> null;
         };
     }

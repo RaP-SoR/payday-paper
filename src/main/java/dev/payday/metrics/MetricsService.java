@@ -25,9 +25,5 @@ public final class MetricsService {
                 configSupplier.get().mode().name().toLowerCase()));
         metrics.addCustomChart(new SimplePie("default_language", () ->
                 configSupplier.get().defaultLanguage()));
-        metrics.addCustomChart(new SimplePie("afk_mode", () ->
-                configSupplier.get().afkMode().name().toLowerCase()));
-        metrics.addCustomChart(new SimplePie("storage_type", () ->
-                configSupplier.get().storageType().name().toLowerCase()));
     }
 }

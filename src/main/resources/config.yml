@@ -1,8 +1,7 @@
-# Bumped by the plugin when new default keys are merged into this file
-config-version: 4
+# Payday config — reset when config-version increases
+config-version: 5
 
-# player = use client locale (de_* -> de, otherwise fallback)
-# fixed = always use default-language
+# player = client language | fixed = always default-language
 language-mode: player
 default-language: de
 
@@ -16,7 +15,6 @@ interval:
     amount: 100.0
 
 levels:
-  # After the last stage, keep repeating the last stage's minutes/reward
   repeat-last: true
   stages:
     - required-minutes: 120
@@ -32,27 +30,13 @@ levels:
         type: vault
         amount: 200.0
 
-# Only active (non-AFK) playtime counts toward the payday interval.
-# Example: 10 minutes played, then AFK, then return -> 50 minutes still needed.
-afk:
-  # internal = own idle detection | essentials = Essentials AFK only | both = either
-  mode: both
-  # No qualifying activity within this window pauses progress (internal / both)
-  timeout-seconds: 180
-  # Cap each tick's credited seconds (lag spike protection)
-  max-tick-delta-seconds: 5
-
 economy:
-  # vault = Vault Economy (EssentialsX Economy etc.)
-  # Without a working provider, progress is still tracked and payouts are skipped.
+  # vault = Vault + EssentialsX Economy (currency-symbol from Essentials config.yml)
   provider: vault
 
 storage:
-  # yaml = plugins/Payday/players/<uuid>.yml (default, good for small servers / testing)
-  # sqlite = single DB file under the plugin folder
-  type: yaml
+  # Player files: plugins/Payday/players/<uuid>.yml
   save-interval-seconds: 60
-  sqlite-file: payday.db
 
 messages:
   # chat | actionbar | both

@@ -1,9 +1,7 @@
 package dev.payday.deps;
 
-import dev.payday.config.AfkMode;
 import dev.payday.config.PluginConfig;
 import dev.payday.economy.RewardService;
-import dev.payday.session.ActivityTracker;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
@@ -16,17 +14,14 @@ public final class DependencyReporter {
         this.logger = logger;
     }
 
-    public void report(PluginConfig config, RewardService rewardService, ActivityTracker activityTracker) {
+    public void report(PluginConfig config, RewardService rewardService) {
         logger.info("—— Payday dependencies ——");
-        logger.info("Storage: " + config.storageType().name().toLowerCase()
-                + (config.storageType().name().equals("SQLITE")
-                ? " (" + config.sqliteFile() + ")"
-                : " (plugins/Payday/players/)"));
+        logger.info("Storage: yaml (plugins/Payday/players/)");
 
         String provider = config.economyProvider();
         boolean economyOk = rewardService.isAvailable(provider);
         if (economyOk) {
-            logger.info("Economy (" + provider + "): OK — payouts enabled; display sample '"
+            logger.info("Economy (" + provider + "): OK — sample '"
                     + rewardService.formatAmount(100.0) + "' (symbol '"
                     + rewardService.currencySymbol() + "')");
         } else {
@@ -38,32 +33,21 @@ public final class DependencyReporter {
             }
         }
 
-        AfkMode configured = config.afkMode();
-        AfkMode effective = activityTracker.effectiveMode();
         Plugin essentials = Bukkit.getPluginManager().getPlugin("Essentials");
-        if (configured.usesEssentials()) {
-            if (essentials != null && essentials.isEnabled() && activityTracker.isEssentialsHooked()) {
-                logger.info("Essentials AFK: OK (mode " + configured.name().toLowerCase() + ")");
-            } else {
-                logger.warning("Essentials AFK: MISSING — using internal AFK"
-                        + " (configured " + configured.name().toLowerCase()
-                        + ", effective " + effective.name().toLowerCase() + ")");
-            }
+        if (essentials != null && essentials.isEnabled()) {
+            logger.info("Essentials: OK — currency-symbol from plugins/Essentials/config.yml");
         } else {
-            logger.info("Essentials AFK: not required (mode internal)");
+            logger.warning("Essentials: MISSING — currency symbol falls back; Vault may still pay out");
         }
-        logger.info("Internal AFK: "
-                + (effective.usesInternal() ? "active" : "off")
-                + " (timeout " + config.afkTimeoutSeconds() + "s)");
 
         Plugin papi = Bukkit.getPluginManager().getPlugin("PlaceholderAPI");
         if (papi != null && papi.isEnabled()) {
             logger.info("PlaceholderAPI: OK — %payday_*% available");
         } else {
-            logger.warning("PlaceholderAPI: MISSING — /payday and PaydayApi still work; no placeholders");
+            logger.warning("PlaceholderAPI: MISSING — /payday and PaydayApi still work");
         }
 
-        logger.info("Playtime: only active (non-AFK) seconds count; AFK pauses progress.");
+        logger.info("Playtime: online seconds while not payday.exempt");
         logger.info("—— end dependencies ——");
     }
 }

@@ -36,7 +36,6 @@ dependencies {
     }
 
     implementation("org.bstats:bstats-bukkit:3.1.0")
-    implementation("org.xerial:sqlite-jdbc:3.49.1.0")
 }
 
 tasks.processResources {
@@ -56,10 +55,8 @@ tasks.shadowJar {
     archiveBaseName.set("payday")
     archiveClassifier.set("")
     relocate("org.bstats", "dev.payday.lib.bstats")
-    // sqlite-jdbc keeps its package; relocating breaks Class.forName("org.sqlite.JDBC")
     minimize {
         exclude(dependency("org.bstats:bstats-bukkit:.*"))
-        exclude(dependency("org.xerial:sqlite-jdbc:.*"))
     }
 }
 

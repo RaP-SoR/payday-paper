@@ -3,7 +3,7 @@ version: '${version}'
 main: dev.payday.PaydayPlugin
 api-version: '26.2'
 authors: [payday]
-description: Active playtime payday rewards via Vault with AFK protection.
+description: Online playtime payday rewards via Vault/Essentials economy.
 softdepend:
   - Vault
   - Essentials

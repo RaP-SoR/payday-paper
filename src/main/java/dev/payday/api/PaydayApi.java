@@ -24,13 +24,11 @@ public interface PaydayApi {
 
     double getNextAmount(UUID uuid);
 
-    /** Essentials/Vault display string for the next reward (includes currency symbol). */
+    /** Display string for the next reward (includes Essentials currency symbol). */
     String formatNextAmount(UUID uuid);
 
-    /** Currency symbol from Essentials when available, otherwise fallback. */
+    /** Currency symbol from Essentials config.yml when available. */
     String currencySymbol();
-
-    boolean isAfk(UUID uuid);
 
     boolean isExempt(Player player);
 
@@ -45,8 +43,7 @@ public interface PaydayApi {
             long progressSeconds,
             long requiredSeconds,
             long remainingSeconds,
-            double nextAmount,
-            boolean afk
+            double nextAmount
     ) {
     }
 }

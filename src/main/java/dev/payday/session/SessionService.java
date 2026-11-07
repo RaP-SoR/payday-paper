@@ -31,7 +31,6 @@ public final class SessionService {
 
     private final JavaPlugin plugin;
     private final PlayerRepository repository;
-    private final ActivityTracker activityTracker;
     private final ProgressEngine progressEngine;
     private final RewardService rewardService;
     private final MessageService messages;
@@ -46,14 +45,12 @@ public final class SessionService {
     public SessionService(
             JavaPlugin plugin,
             PlayerRepository repository,
-            ActivityTracker activityTracker,
             ProgressEngine progressEngine,
             RewardService rewardService,
             MessageService messages
     ) {
         this.plugin = plugin;
         this.repository = repository;
-        this.activityTracker = activityTracker;
         this.progressEngine = progressEngine;
         this.rewardService = rewardService;
         this.messages = messages;
@@ -65,7 +62,6 @@ public final class SessionService {
         long now = System.currentTimeMillis();
         for (Player player : Bukkit.getOnlinePlayers()) {
             repository.getOrCreate(player).setName(player.getName());
-            activityTracker.trackJoin(player);
             lastTick.put(player.getUniqueId(), now);
             leftoverMillis.putIfAbsent(player.getUniqueId(), 0L);
         }
@@ -126,9 +122,6 @@ public final class SessionService {
             }
             Long previous = lastTick.put(player.getUniqueId(), now);
             if (previous == null) {
-                continue;
-            }
-            if (activityTracker.isAfk(player)) {
                 continue;
             }
             long rawDelta = Math.min(now - previous, config.maxTickDeltaMillis());
@@ -200,8 +193,7 @@ public final class SessionService {
 
     /**
      * Reconciles payday state to vanilla total playtime (absolute).
-     * Example: 12h vanilla, 8h already tracked → only the missing 4h / missing paydays are awarded.
-     * Requires the player online when {@code payRewards} is true.
+     * Only missing paydays are awarded — never double-counts existing ones.
      */
     public SyncResult syncFromVanillaPlaytime(OfflinePlayer offline, boolean payRewards) {
         String name = offline.getName() == null ? offline.getUniqueId().toString() : offline.getName();
@@ -219,7 +211,6 @@ public final class SessionService {
 
         List<ProgressEngine.PayoutEvent> events = progressEngine.reconcileToTotalSeconds(record, vanilla);
         long credited = Math.max(0L, record.activeSeconds() - trackedBefore);
-        // If active was already ahead of vanilla, reconcile still snaps down — credited stays 0
         if (record.activeSeconds() < trackedBefore) {
             credited = 0L;
         }
@@ -256,10 +247,6 @@ public final class SessionService {
 
     public ProgressEngine progressEngine() {
         return progressEngine;
-    }
-
-    public ActivityTracker activityTracker() {
-        return activityTracker;
     }
 
     public PlayerRepository repository() {
