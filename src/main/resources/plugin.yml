@@ -1,0 +1,36 @@
+name: Payday
+version: '${version}'
+main: dev.payday.PaydayPlugin
+api-version: '26.2'
+authors: [payday]
+description: Active playtime payday rewards via Vault with AFK protection.
+softdepend:
+  - Vault
+  - Essentials
+  - PlaceholderAPI
+commands:
+  payday:
+    description: Payday status, top list and admin tools
+    usage: /payday [top|playtime|sync|reload|check|pay|set|reset] [args...]
+    permission: payday.use
+    aliases: [pd]
+permissions:
+  payday.use:
+    description: View own payday progress
+    default: true
+  payday.top:
+    description: View payday leaderboard
+    default: true
+  payday.notify:
+    description: Receive payday payout messages
+    default: true
+  payday.exempt:
+    description: Exclude player from payday tracking
+    default: false
+  payday.admin:
+    description: Admin payday commands
+    default: op
+    children:
+      payday.use: true
+      payday.top: true
+      payday.notify: true
