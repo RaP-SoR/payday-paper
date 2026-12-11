@@ -41,7 +41,7 @@ Suggested stack: Vault, an economy plugin (e.g. EssentialsX Economy), Placeholde
 
 ## Installation
 
-1. Copy `payday-0.1.0-SNAPSHOT.jar` to `plugins/`.
+1. Download the JAR for your **Paper line** (filename includes `paper-26.2` or `paper-26.3`, …) and copy it to `plugins/`.
 2. Start the server — Payday creates `plugins/Payday/config.yml` and `messages/de.yml` / `messages/en.yml`.
 3. Adjust rewards and interval, then `/payday reload`.
 
@@ -156,7 +156,8 @@ Windows:
 gradlew.bat shadowJar
 ```
 
-Output: `build/libs/payday-0.1.0-SNAPSHOT.jar`
+Output: `build/libs/payday-<version>-paper-<api-line>.jar` (e.g. `payday-0.1.0-SNAPSHOT-paper-26.2.jar`).  
+The `paper-26.x` segment matches `api-version` in `plugin.yml` and the `paperApiLine` property in `build.gradle.kts`. Ship separate builds when you support multiple Paper lines.
 
 bStats support is prepared but disabled until `MetricsService.BSTATS_PLUGIN_ID` is set from [bstats.org](https://bstats.org).
 

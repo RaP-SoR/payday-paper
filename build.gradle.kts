@@ -6,6 +6,10 @@ plugins {
 group = "dev.payday"
 version = "0.1.0-SNAPSHOT"
 
+/** Matches {@code api-version} in plugin.yml; use this in the release JAR name (26.2, 26.3, …). */
+val paperApiLine = "26.2"
+val paperApiArtifact = "26.2.build.135-stable"
+
 java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(25))
@@ -22,7 +26,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.2.build.135-stable")
+    compileOnly("io.papermc.paper:paper-api:$paperApiArtifact")
 
     compileOnly("me.clip:placeholderapi:2.12.3")
     compileOnly("com.github.MilkBowl:VaultAPI:1.7.1") {
@@ -46,8 +50,7 @@ tasks.withType<JavaCompile> {
 }
 
 tasks.shadowJar {
-    archiveBaseName.set("payday")
-    archiveClassifier.set("")
+    archiveFileName.set("payday-${project.version}-paper-${paperApiLine}.jar")
     relocate("org.bstats", "dev.payday.lib.bstats")
     minimize {
         exclude(dependency("org.bstats:bstats-bukkit:.*"))
