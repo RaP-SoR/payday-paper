@@ -163,4 +163,4 @@ bStats support is prepared but disabled until `MetricsService.BSTATS_PLUGIN_ID` 
 
 ## Contributing
 
-Forks and contributions are welcome under the Apache 2.0 terms. Do not distribute a modified build as if it were the official Payday Paper project without clear attribution and compliance with the license.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports and feature requests: [GitHub Issues](https://github.com/RaP-SoR/payday-paper/issues). License: [Apache 2.0](LICENSE).

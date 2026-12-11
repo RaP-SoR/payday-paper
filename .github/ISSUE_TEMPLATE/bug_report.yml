@@ -1,0 +1,48 @@
+name: Bug report
+description: Something is broken or behaves wrongly
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use the JAR filename that includes your Paper line (e.g. `payday-0.1.0-SNAPSHOT-paper-26.2.jar`).
+  - type: input
+    id: paper
+    attributes:
+      label: Paper version
+      placeholder: e.g. 26.2 build 135
+    validations:
+      required: true
+  - type: input
+    id: jar
+    attributes:
+      label: Payday JAR filename
+      placeholder: payday-0.1.0-SNAPSHOT-paper-26.2.jar
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log excerpt
+      description: Include lines mentioning Payday, Vault, or economy if payout-related
+    validations:
+      required: false

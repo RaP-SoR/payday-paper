@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Releases & installation
+    url: https://github.com/RaP-SoR/payday-paper/releases
+    about: Download the JAR for your Paper version (paper-26.2, etc.)
+  - name: README / configuration
+    url: https://github.com/RaP-SoR/payday-paper/blob/master/README.md
+    about: Commands, permissions, and config reference
