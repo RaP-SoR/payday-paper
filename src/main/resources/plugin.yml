@@ -2,8 +2,8 @@ name: Payday
 version: '${version}'
 main: dev.payday.PaydayPlugin
 api-version: '26.2'
-authors: [payday]
-description: Online playtime payday rewards via Vault economy.
+authors: [RaP-SoR]
+description: Payday Paper — online playtime rewards via Vault.
 softdepend:
   - Vault
   - PlaceholderAPI
