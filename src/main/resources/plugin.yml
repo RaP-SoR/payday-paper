@@ -3,10 +3,9 @@ version: '${version}'
 main: dev.payday.PaydayPlugin
 api-version: '26.2'
 authors: [payday]
-description: Online playtime payday rewards via Vault/Essentials economy.
+description: Online playtime payday rewards via Vault economy.
 softdepend:
   - Vault
-  - Essentials
   - PlaceholderAPI
 commands:
   payday:

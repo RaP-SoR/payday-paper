@@ -18,7 +18,6 @@ repositories {
         name = "papermc"
     }
     maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
-    maven("https://repo.essentialsx.net/releases/")
     maven("https://jitpack.io")
 }
 
@@ -28,11 +27,6 @@ dependencies {
     compileOnly("me.clip:placeholderapi:2.11.6")
     compileOnly("com.github.MilkBowl:VaultAPI:1.7.1") {
         exclude(group = "org.bukkit", module = "bukkit")
-    }
-    compileOnly("net.essentialsx:EssentialsX:2.20.1") {
-        exclude(group = "org.bukkit", module = "bukkit")
-        exclude(group = "org.spigotmc", module = "spigot-api")
-        exclude(group = "io.papermc.paper", module = "paper-api")
     }
 
     implementation("org.bstats:bstats-bukkit:3.1.0")

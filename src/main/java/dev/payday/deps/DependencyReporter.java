@@ -33,13 +33,6 @@ public final class DependencyReporter {
             }
         }
 
-        Plugin essentials = Bukkit.getPluginManager().getPlugin("Essentials");
-        if (essentials != null && essentials.isEnabled()) {
-            logger.info("Essentials: OK — currency-symbol from plugins/Essentials/config.yml");
-        } else {
-            logger.warning("Essentials: MISSING — currency symbol falls back; Vault may still pay out");
-        }
-
         Plugin papi = Bukkit.getPluginManager().getPlugin("PlaceholderAPI");
         if (papi != null && papi.isEnabled()) {
             logger.info("PlaceholderAPI: OK — %payday_*% available");

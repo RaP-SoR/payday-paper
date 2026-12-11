@@ -29,7 +29,6 @@ public final class RewardService {
 
     public void refresh() {
         currencyFormatter.hook();
-        currencyFormatter.reloadSymbol();
         for (RewardHandler handler : handlers.values()) {
             if (handler instanceof VaultRewardHandler vault) {
                 vault.hook();

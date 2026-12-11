@@ -31,7 +31,7 @@ levels:
         amount: 200.0
 
 economy:
-  # vault = Vault + EssentialsX Economy (currency-symbol from Essentials config.yml)
+  # vault = Vault Economy (format/symbol from the registered provider)
   provider: vault
 
 storage:

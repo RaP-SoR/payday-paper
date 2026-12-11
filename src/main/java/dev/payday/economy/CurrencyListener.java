@@ -1,13 +1,13 @@
 package dev.payday.economy;
 
+import net.milkbowl.vault.economy.Economy;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.server.PluginEnableEvent;
 import org.bukkit.event.server.ServiceRegisterEvent;
-import net.milkbowl.vault.economy.Economy;
 
 /**
- * Re-hooks currency when Vault/Essentials become available after Payday.
+ * Re-hooks currency when Vault or an Economy service becomes available after Payday.
  */
 public final class CurrencyListener implements Listener {
 
@@ -19,8 +19,7 @@ public final class CurrencyListener implements Listener {
 
     @EventHandler
     public void onPluginEnable(PluginEnableEvent event) {
-        String name = event.getPlugin().getName();
-        if ("Essentials".equalsIgnoreCase(name) || "Vault".equalsIgnoreCase(name)) {
+        if ("Vault".equalsIgnoreCase(event.getPlugin().getName())) {
             currencyFormatter.hook();
         }
     }

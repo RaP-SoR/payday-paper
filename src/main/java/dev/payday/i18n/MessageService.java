@@ -80,7 +80,7 @@ public final class MessageService {
         if (placeholders != null) {
             for (Map.Entry<String, String> entry : placeholders.entrySet()) {
                 String value = entry.getValue() == null ? "" : entry.getValue();
-                // Escape so Essentials symbols like <, > or legacy tags don't break MiniMessage
+                // Escape so currency symbols like <, > or legacy tags don't break MiniMessage
                 raw = raw.replace("{" + entry.getKey() + "}", MINI.escapeTags(value));
             }
         }

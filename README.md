@@ -1,14 +1,13 @@
 # Payday (Paper)
 
-Zählt **Online-Spielzeit** (ohne `payday.exempt`) und zahlt Belohnungen aus (Standard: Vault/Essentials-Economy). Es zählt keine Server-Wanduhr, sondern nur die Zeit, während der Spieler online ist.
+Zählt **Online-Spielzeit** (ohne `payday.exempt`) und zahlt Belohnungen aus (Standard: Vault-Economy). Es zählt keine Server-Wanduhr, sondern nur die Zeit, während der Spieler online ist.
 
 ## Anforderungen
 
 | Komponente | Pflicht? | Rolle |
 |---|---|---|
 | Paper 26.2+ (Java 25) | ja | Server |
-| Vault + Economy-Provider (z. B. EssentialsX Economy) | nein* | Auszahlung |
-| Essentials | nein | Währungssymbol aus `plugins/Essentials/config.yml` |
+| Vault + Economy-Provider (z. B. EssentialsX Economy) | nein* | Auszahlung + Währungsformat |
 | PlaceholderAPI | nein | `%payday_*%` für TAB/Scoreboard |
 | LuckPerms | nein | nur normale Bukkit-Permissions |
 
@@ -31,7 +30,7 @@ economy:
   provider: vault
 ```
 
-Rewards in `interval` / `levels` nutzen `type: vault`. Beträge werden ohne Nachkommastellen mit Essentials-`currency-symbol` formatiert (Leerzeichen dazwischen).
+Rewards in `interval` / `levels` nutzen `type: vault`. Beträge und Symbol kommen über Vault (`Economy#format` / `currencyNameSingular`).
 
 ## Stats für andere Plugins
 

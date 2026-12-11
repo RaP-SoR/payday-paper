@@ -24,10 +24,10 @@ public interface PaydayApi {
 
     double getNextAmount(UUID uuid);
 
-    /** Display string for the next reward (includes Essentials currency symbol). */
+    /** Display string for the next reward (Vault {@code Economy#format}). */
     String formatNextAmount(UUID uuid);
 
-    /** Currency symbol from Essentials config.yml when available. */
+    /** Currency name/symbol from Vault ({@code currencyNameSingular}). */
     String currencySymbol();
 
     boolean isExempt(Player player);
